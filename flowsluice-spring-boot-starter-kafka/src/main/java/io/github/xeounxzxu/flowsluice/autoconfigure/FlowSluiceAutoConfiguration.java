@@ -15,8 +15,6 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration;
-import org.springframework.boot.autoconfigure.kafka.KafkaAutoConfiguration;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.SmartLifecycle;
 import org.springframework.context.annotation.Bean;
@@ -25,7 +23,15 @@ import org.springframework.kafka.config.KafkaListenerEndpointRegistry;
 import org.springframework.kafka.core.KafkaAdmin;
 import org.springframework.kafka.listener.AbstractMessageListenerContainer;
 
-@AutoConfiguration(after = {KafkaAutoConfiguration.class, DataSourceAutoConfiguration.class})
+// Class names, not class literals: Spring Boot 4 moved these auto-configurations to new packages,
+// and a missing name in afterName is ignored. Without the ordering, the registry condition below is
+// evaluated too early and FlowSluice silently stays off.
+@AutoConfiguration(afterName = {
+    "org.springframework.boot.autoconfigure.kafka.KafkaAutoConfiguration", // Boot 3
+    "org.springframework.boot.kafka.autoconfigure.KafkaAutoConfiguration", // Boot 4
+    "org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration", // Boot 3
+    "org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration", // Boot 4
+})
 @ConditionalOnClass(KafkaListenerEndpointRegistry.class)
 @ConditionalOnProperty(prefix = "flowsluice", name = "enabled", matchIfMissing = true)
 @ConditionalOnBean(name = KafkaListenerConfigUtils.KAFKA_LISTENER_ENDPOINT_REGISTRY_BEAN_NAME)
