@@ -12,7 +12,13 @@ change.
 
 ## Quick start
 
-Add the starter:
+Add the starter (Gradle):
+
+```kotlin
+implementation("io.github.xeounxzxu.flowsluice:flowsluice-spring-boot-starter-kafka:0.1.0-SNAPSHOT")
+```
+
+Or with Maven:
 
 ```xml
 <dependency>
@@ -101,10 +107,11 @@ The full design is in [docs/DESIGN.md](docs/DESIGN.md) (Korean).
 
 ## Build
 
-Requires JDK 17 or newer.
+Requires JDK 17 or newer. The Gradle wrapper downloads Gradle itself.
 
 ```bash
-mvn verify
+./gradlew build                 # compile, test, and package every module
+./gradlew publishToMavenLocal   # install the SNAPSHOT into ~/.m2 for a local app to use
 ```
 
 The PostgreSQL tests run when Docker is available and are skipped otherwise.
