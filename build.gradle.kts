@@ -1,21 +1,23 @@
-// Shared setup for every library module. Each module's build.gradle.kts lists only its dependencies.
-subprojects {
-    apply(plugin = "java-library")
-    apply(plugin = "maven-publish")
+import com.vanniktech.maven.publish.MavenPublishBaseExtension
 
-    group = "io.github.xeounxzxu.flowsluice"
-    version = "0.1.0-SNAPSHOT"
+plugins {
+    alias(libs.plugins.maven.publish) apply false
+    alias(libs.plugins.kotlin.jvm) apply false
+}
+
+// Shared setup for every published library module. Each module's build.gradle.kts lists only its dependencies.
+configure(subprojects.filter { it.name.startsWith("flowsluice-") }) {
+    apply(plugin = "java-library")
+    apply(plugin = "com.vanniktech.maven.publish")
+
+    group = rootProject.group
+    version = rootProject.version
 
     repositories {
         mavenCentral()
     }
 
     val libs = rootProject.extensions.getByType<VersionCatalogsExtension>().named("libs")
-
-    configure<JavaPluginExtension> {
-        withSourcesJar()
-        withJavadocJar()
-    }
 
     tasks.withType<JavaCompile>().configureEach {
         options.release = 17
@@ -45,21 +47,37 @@ subprojects {
         }
     }
 
-    configure<PublishingExtension> {
-        publications {
-            create<MavenPublication>("maven") {
-                from(components["java"])
-                pom {
-                    name = project.name
-                    description = "Dynamic consumption control for event-driven applications."
-                    url = "https://github.com/xeounxzxu/flow-sluice"
-                    licenses {
-                        license {
-                            name = "Apache License, Version 2.0"
-                            url = "https://www.apache.org/licenses/LICENSE-2.0.txt"
-                        }
-                    }
+    // Maven Central: sources and javadoc jars, signatures, and the POM fields Central requires.
+    // Credentials and the signing key come from ORG_GRADLE_PROJECT_* environment variables in the
+    // release workflow (.github/workflows/release.yml).
+    configure<MavenPublishBaseExtension> {
+        publishToMavenCentral(automaticRelease = true)
+        if (providers.gradleProperty("signingInMemoryKey").isPresent) {
+            signAllPublications()
+        }
+        pom {
+            name = project.name
+            description = provider { project.description }
+            url = "https://github.com/xeounxzxu/flow-sluice"
+            inceptionYear = "2026"
+            licenses {
+                license {
+                    name = "Apache License, Version 2.0"
+                    url = "https://www.apache.org/licenses/LICENSE-2.0.txt"
+                    distribution = "repo"
                 }
+            }
+            developers {
+                developer {
+                    id = "xeounxzxu"
+                    name = "xeounxzxu"
+                    url = "https://github.com/xeounxzxu"
+                }
+            }
+            scm {
+                url = "https://github.com/xeounxzxu/flow-sluice"
+                connection = "scm:git:https://github.com/xeounxzxu/flow-sluice.git"
+                developerConnection = "scm:git:ssh://git@github.com/xeounxzxu/flow-sluice.git"
             }
         }
     }

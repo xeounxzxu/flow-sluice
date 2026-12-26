@@ -8,6 +8,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.jspecify.annotations.Nullable;
 
 /** Settings under {@code flowsluice.*}. */
 @ConfigurationProperties("flowsluice")
@@ -77,27 +78,27 @@ public class FlowSluiceProperties {
     public static class Binding {
 
         /** The id of the @KafkaListener. */
-        private String listenerId;
+        private @Nullable String listenerId;
 
         /** The consumer group of that listener. Stored with every decision. */
-        private String groupId;
+        private @Nullable String groupId;
 
         /** Topics of that listener that can be paused one by one. */
         private Set<String> destinations = new LinkedHashSet<>();
 
-        public String getListenerId() {
+        public @Nullable String getListenerId() {
             return listenerId;
         }
 
-        public void setListenerId(String listenerId) {
+        public void setListenerId(@Nullable String listenerId) {
             this.listenerId = listenerId;
         }
 
-        public String getGroupId() {
+        public @Nullable String getGroupId() {
             return groupId;
         }
 
-        public void setGroupId(String groupId) {
+        public void setGroupId(@Nullable String groupId) {
             this.groupId = groupId;
         }
 

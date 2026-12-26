@@ -26,6 +26,7 @@ import java.util.Set;
 import java.util.TimeZone;
 import java.util.regex.Pattern;
 import javax.sql.DataSource;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A {@link PolicyStore} over one table, written with plain JDBC so it runs on any database that
@@ -101,7 +102,7 @@ public final class JdbcPolicyStore implements PolicyStore {
     }
 
     @Override
-    public ConsumptionPolicy save(ConsumptionTarget target, DesiredState desiredState, String updatedBy, String reason) {
+    public ConsumptionPolicy save(ConsumptionTarget target, DesiredState desiredState, @Nullable String updatedBy, @Nullable String reason) {
         Timestamp now = Timestamp.from(clock.instant());
         try (Connection connection = dataSource.getConnection()) {
             if (update(connection, target, desiredState, now, updatedBy, reason) == 0) {
@@ -122,7 +123,7 @@ public final class JdbcPolicyStore implements PolicyStore {
     }
 
     private int update(Connection connection, ConsumptionTarget target, DesiredState state, Timestamp now,
-            String updatedBy, String reason) throws SQLException {
+            @Nullable String updatedBy, @Nullable String reason) throws SQLException {
         String sql = "UPDATE " + table + " SET desired_state = ?, version = version + 1, updated_at = ?,"
                 + " updated_by = ?, reason = ? WHERE consumer_group = ? AND destination = ?";
         try (PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -137,7 +138,7 @@ public final class JdbcPolicyStore implements PolicyStore {
     }
 
     private void insert(Connection connection, ConsumptionTarget target, DesiredState state, Timestamp now,
-            String updatedBy, String reason) throws SQLException {
+            @Nullable String updatedBy, @Nullable String reason) throws SQLException {
         String sql = "INSERT INTO " + table + " (consumer_group, destination, desired_state, version, updated_at,"
                 + " updated_by, reason) VALUES (?, ?, ?, 1, ?, ?, ?)";
         try (PreparedStatement statement = connection.prepareStatement(sql)) {

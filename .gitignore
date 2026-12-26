@@ -3,3 +3,5 @@
 .verify/
 build/
 .gradle/
+/.claude/
+/docs/

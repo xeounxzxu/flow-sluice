@@ -5,6 +5,7 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A {@link PolicyStore} that lives in one JVM. Use it for tests and local development. It does not
@@ -36,7 +37,7 @@ public final class InMemoryPolicyStore implements PolicyStore {
     }
 
     @Override
-    public ConsumptionPolicy save(ConsumptionTarget target, DesiredState desiredState, String updatedBy, String reason) {
+    public ConsumptionPolicy save(ConsumptionTarget target, DesiredState desiredState, @Nullable String updatedBy, @Nullable String reason) {
         return policies.compute(target, (key, previous) -> new ConsumptionPolicy(
                 key,
                 desiredState,

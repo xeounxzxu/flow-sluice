@@ -1,10 +1,14 @@
 [versions]
 spring-boot = "3.5.7"
 testcontainers = "1.21.3"
+maven-publish = "0.37.0"
+jspecify = "1.0.0"
+kotlin = "2.2.21"
 
 [libraries]
 spring-boot-bom = { module = "org.springframework.boot:spring-boot-dependencies", version.ref = "spring-boot" }
 testcontainers-bom = { module = "org.testcontainers:testcontainers-bom", version.ref = "testcontainers" }
+jspecify = { module = "org.jspecify:jspecify", version.ref = "jspecify" }
 # Versions below come from the BOMs above.
 slf4j-api = { module = "org.slf4j:slf4j-api" }
 slf4j-simple = { module = "org.slf4j:slf4j-simple" }
@@ -21,3 +25,7 @@ testcontainers-junit = { module = "org.testcontainers:junit-jupiter" }
 junit-jupiter = { module = "org.junit.jupiter:junit-jupiter" }
 junit-launcher = { module = "org.junit.platform:junit-platform-launcher" }
 assertj = { module = "org.assertj:assertj-core" }
+
+[plugins]
+maven-publish = { id = "com.vanniktech.maven.publish", version.ref = "maven-publish" }
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }

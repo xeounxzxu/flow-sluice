@@ -60,6 +60,17 @@ flowSluice.resume(ConsumptionTarget.of("event-group", "topic-a"), "alice", "reco
 flowSluice.status();   // desired and observed state of every bound topic on this instance
 ```
 
+The same from Kotlin. The API carries [JSpecify](https://jspecify.dev) nullness annotations, so
+Kotlin sees `reason`, `updatedBy`, and `policy` as nullable and everything else as non-null:
+
+```kotlin
+flowSluice.pause(ConsumptionTarget.of("event-group", "topic-a"), "alice", null)
+
+for (status in flowSluice.status()) {
+    println("${status.target}: ${status.observed}, last change by ${status.policy?.updatedBy ?: "nobody"}")
+}
+```
+
 Pause from SQL. Every instance picks up the change within `poll-interval`:
 
 ```sql
@@ -79,8 +90,6 @@ If no row exists for a topic yet, insert one, or call `pause` once from code.
   the assignment callback. No record from it is delivered.
 - If the database becomes unreachable, each instance keeps the last state it read. A paused topic
   does not resume because the database went down.
-
-The full design is in [docs/DESIGN.md](docs/DESIGN.md) (Korean).
 
 ## Configuration
 

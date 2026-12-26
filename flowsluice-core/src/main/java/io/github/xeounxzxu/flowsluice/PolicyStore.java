@@ -2,6 +2,7 @@ package io.github.xeounxzxu.flowsluice;
 
 import java.util.Collection;
 import java.util.Map;
+import org.jspecify.annotations.Nullable;
 
 /**
  * SPI for the durable source of truth. Every application instance reads the same store, which is
@@ -23,5 +24,5 @@ public interface PolicyStore {
      *
      * @throws PolicyStoreException if the store cannot be written
      */
-    ConsumptionPolicy save(ConsumptionTarget target, DesiredState desiredState, String updatedBy, String reason);
+    ConsumptionPolicy save(ConsumptionTarget target, DesiredState desiredState, @Nullable String updatedBy, @Nullable String reason);
 }

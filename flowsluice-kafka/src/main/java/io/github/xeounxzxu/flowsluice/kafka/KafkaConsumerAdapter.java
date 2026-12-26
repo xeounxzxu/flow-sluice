@@ -26,6 +26,7 @@ import org.springframework.kafka.listener.ConcurrentMessageListenerContainer;
 import org.springframework.kafka.listener.ConsumerAwareRebalanceListener;
 import org.springframework.kafka.listener.ListenerContainerRegistry;
 import org.springframework.kafka.listener.MessageListenerContainer;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Pauses and resumes topics on Spring Kafka listener containers, partition by partition.
@@ -49,7 +50,7 @@ public final class KafkaConsumerAdapter implements ConsumerAdapter, ApplicationL
     private static final Logger log = LoggerFactory.getLogger(KafkaConsumerAdapter.class);
 
     private final ListenerContainerRegistry registry;
-    private final KafkaAdmin admin;
+    private final @Nullable KafkaAdmin admin;
     private final List<KafkaBinding> bindings;
     private final Set<ConsumptionTarget> targets;
     private final Set<TopicPartition> knownPartitions = ConcurrentHashMap.newKeySet();
@@ -60,7 +61,7 @@ public final class KafkaConsumerAdapter implements ConsumerAdapter, ApplicationL
      *     which case partitions are learned from assignments only and the first assignment of a
      *     paused topic can deliver one poll of records
      */
-    public KafkaConsumerAdapter(ListenerContainerRegistry registry, KafkaAdmin admin, List<KafkaBinding> bindings) {
+    public KafkaConsumerAdapter(ListenerContainerRegistry registry, @Nullable KafkaAdmin admin, List<KafkaBinding> bindings) {
         this.registry = registry;
         this.admin = admin;
         this.bindings = List.copyOf(bindings);

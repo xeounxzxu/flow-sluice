@@ -7,13 +7,13 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The entry point. It writes pause and resume decisions to the {@link PolicyStore} and runs the
@@ -39,7 +39,7 @@ public final class FlowSluice implements AutoCloseable {
     private final Object reconcileLock = new Object();
     private volatile Map<ConsumptionTarget, ConsumptionPolicy> lastPolicies = Map.of();
     private volatile Map<ConsumptionTarget, DesiredState> lastDesired = Map.of();
-    private ScheduledExecutorService scheduler;
+    private @Nullable ScheduledExecutorService scheduler;
 
     public FlowSluice(
             PolicyStore store, List<ConsumerAdapter> adapters, DesiredState defaultState, Duration pollInterval) {
@@ -90,16 +90,16 @@ public final class FlowSluice implements AutoCloseable {
     }
 
     /** Persists a pause for the target and applies it on this instance at once. */
-    public ConsumptionPolicy pause(ConsumptionTarget target, String updatedBy, String reason) {
+    public ConsumptionPolicy pause(ConsumptionTarget target, @Nullable String updatedBy, @Nullable String reason) {
         return change(target, DesiredState.PAUSED, updatedBy, reason);
     }
 
     /** Persists a resume for the target and applies it on this instance at once. */
-    public ConsumptionPolicy resume(ConsumptionTarget target, String updatedBy, String reason) {
+    public ConsumptionPolicy resume(ConsumptionTarget target, @Nullable String updatedBy, @Nullable String reason) {
         return change(target, DesiredState.RUNNING, updatedBy, reason);
     }
 
-    private ConsumptionPolicy change(ConsumptionTarget target, DesiredState state, String updatedBy, String reason) {
+    private ConsumptionPolicy change(ConsumptionTarget target, DesiredState state, @Nullable String updatedBy, @Nullable String reason) {
         Objects.requireNonNull(target, "target");
         ConsumptionPolicy saved = store.save(target, state, updatedBy, reason);
         log.info("{} set to {} by {} ({})", target, state, updatedBy, reason);
@@ -177,7 +177,7 @@ public final class FlowSluice implements AutoCloseable {
                     target,
                     desired.getOrDefault(target, defaultState),
                     observed.getOrDefault(target, ObservedState.UNASSIGNED),
-                    Optional.ofNullable(policies.get(target))));
+                    policies.get(target)));
         }
         return result;
     }

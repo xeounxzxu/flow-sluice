@@ -5,4 +5,5 @@ include(
     "flowsluice-store-jdbc",
     "flowsluice-kafka",
     "flowsluice-spring-boot-starter-kafka",
+    "kotlin-compat",
 )

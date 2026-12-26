@@ -82,7 +82,8 @@ class FlowSluiceTest {
 
         assertThat(a.desired()).isEqualTo(DesiredState.PAUSED);
         assertThat(a.observed()).isEqualTo(ObservedState.PAUSED);
-        assertThat(a.policy()).hasValueSatisfying(p -> assertThat(p.reason()).isEqualTo("maintenance"));
+        assertThat(a.policy()).isNotNull();
+        assertThat(a.policy().reason()).isEqualTo("maintenance");
     }
 
     private static final class FlakyStore implements PolicyStore {

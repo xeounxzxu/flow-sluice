@@ -2,6 +2,7 @@ package io.github.xeounxzxu.flowsluice;
 
 import java.time.Instant;
 import java.util.Objects;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A persisted decision about one target.
@@ -15,8 +16,8 @@ public record ConsumptionPolicy(
         DesiredState desiredState,
         long version,
         Instant updatedAt,
-        String updatedBy,
-        String reason) {
+        @Nullable String updatedBy,
+        @Nullable String reason) {
 
     public ConsumptionPolicy {
         Objects.requireNonNull(target, "target");
